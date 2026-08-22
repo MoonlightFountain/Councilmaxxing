@@ -1,0 +1,17 @@
+{
+  "question": "How many distinct meetings, decisions and documents does Southend-on-Sea have, and how much text is usable?",
+  "tool": "activity_summary",
+  "args": {
+    "council": "Southend-on-Sea"
+  },
+  "result": {
+    "council": "Southend-on-Sea",
+    "meeting_count": 2,
+    "decision_count": 1,
+    "doc_count": 94,
+    "docs_with_usable_text": 62,
+    "text_coverage_rate": 0.6596,
+    "date_method": "raw+1d_title_confirmed",
+    "caveat": "Counts are distinct canonical meetings/decisions; one meeting can carry dozens of document rows. Usable text = >=100 trimmed characters; this is extraction coverage, not publication coverage."
+  }
+}

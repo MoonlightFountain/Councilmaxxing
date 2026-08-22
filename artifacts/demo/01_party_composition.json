@@ -1,0 +1,26 @@
+{
+  "question": "What is the observed party composition of Southend-on-Sea?",
+  "tool": "party_composition",
+  "args": {
+    "council": "Southend-on-Sea"
+  },
+  "result": {
+    "council": "Southend-on-Sea",
+    "seats_by_party": {
+      "Conservative": 6,
+      "Labour": 6,
+      "Liberal Democrat": 3,
+      "Independent": 2,
+      "Green": 1,
+      "Labour and Co-operative": 1,
+      "Reform UK": 1
+    },
+    "vacancies": 1,
+    "unresolved_count": 1,
+    "unresolved_labels": [
+      "Telephone: 01702 215000"
+    ],
+    "total_observed": 22,
+    "caveat": "Latest observed membership snapshot from the councillors export, not a tenure history. Counts are source observations after dedupe on (council, source identifier); duplicates and unresolved party labels are counted, not dropped. Not a demographic representation metric."
+  }
+}

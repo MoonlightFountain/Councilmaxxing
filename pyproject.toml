@@ -1,0 +1,45 @@
+[project]
+name = "councilgraph"
+version = "0.1.0"
+description = "CouncilGraph - typed MCP/REST layer over a governed DuckDB of UK council data (Campaign Lab Council Data Hack Day, Aug 2026)"
+requires-python = ">=3.12"
+dependencies = [
+    "duckdb>=1.1",
+    "pydantic>=2.7",
+    "fastapi>=0.115",
+    "uvicorn>=0.30",
+    "fastmcp>=2.0",
+    "pyyaml>=6.0",
+    "requests>=2.31",
+    "httpx>=0.27",
+    "rapidfuzz>=3.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "pytest-asyncio>=0.24",
+    "httpx>=0.27",
+    "ruff>=0.6",
+]
+
+[build-system]
+requires = ["uv_build>=0.9,<0.10"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "councilgraph"
+module-root = ""
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+pythonpath = ["."]
+markers = ["live: hits the real Council Gateway API (set COUNCIL_LIVE=1)"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["E501"]

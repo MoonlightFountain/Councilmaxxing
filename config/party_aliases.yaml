@@ -1,0 +1,105 @@
+registry_version: 1
+
+parties:
+  labour:
+    label: Labour
+    class: registered_party
+    aliases:
+      - labour
+      - labour party
+      - the labour party
+      - labour group
+
+  labour_cooperative:
+    label: Labour and Co-operative
+    class: registered_party
+    aliases:
+      - labour and co-operative
+      - labour and co-operative party
+      - labour & co-operative
+      - labour co-operative
+
+  conservative:
+    label: Conservative
+    class: registered_party
+    aliases:
+      - conservative
+      - conservative party
+      - the conservative party
+      - conservatives
+      - local conservatives
+
+  liberal_democrat:
+    label: Liberal Democrat
+    class: registered_party
+    aliases:
+      - liberal democrat
+      - liberal democrats
+      - liberal democrat party
+      - lib dem
+      - lib dems
+
+  green:
+    label: Green
+    class: registered_party
+    aliases:
+      - green
+      - green party
+      - the green party
+
+  reform_uk:
+    label: Reform UK
+    class: registered_party
+    aliases:
+      - reform uk
+      - reform
+
+  snp:
+    label: Scottish National Party
+    class: registered_party
+    aliases:
+      - scottish national party
+      - scottish national party (snp)
+      - snp
+
+  plaid_cymru:
+    label: Plaid Cymru
+    class: registered_party
+    aliases:
+      - plaid cymru
+
+  dup:
+    label: Democratic Unionist Party
+    class: registered_party
+    aliases:
+      - democratic unionist party
+      - dup
+
+  sinn_fein:
+    label: Sinn Féin
+    class: registered_party
+    aliases:
+      - sinn féin
+      - sinn fein
+
+  independent:
+    label: Independent
+    class: independent
+    aliases:
+      - independent
+
+  unknown:
+    label: Unknown or unresolved
+    class: unknown
+    aliases:
+      - ""
+      - unknown
+      - not known
+
+reject_as_party:
+  - telephone:
+  - deputy lord mayor
+  - lord mayor
+  - mayor
+  - chairman
+  - chair

@@ -1,0 +1,159 @@
+taxonomy_version: 1
+
+topics:
+  housing_homelessness:
+    label: Housing and homelessness
+    aliases:
+      - housing
+      - homelessness
+      - temporary accommodation
+      - council housing
+      - social housing
+      - tenancy
+      - rough sleeping
+
+  planning_development:
+    label: Planning and development
+    aliases:
+      - planning
+      - development management
+      - planning application
+      - local plan
+      - section 106
+      - HMO licensing
+
+  transport_highways:
+    label: Transport and highways
+    aliases:
+      - transport
+      - highways
+      - traffic
+      - parking
+      - road
+      - cycling
+      - pedestrian
+      - 20 mph
+
+  adult_social_care:
+    label: Adult social care
+    aliases:
+      - adult social care
+      - social care
+      - care home
+      - domiciliary care
+      - adult safeguarding
+
+  children_send_education:
+    label: Children, SEND and education
+    aliases:
+      - children
+      - SEND
+      - special educational needs
+      - school
+      - education
+      - childcare
+
+  climate_environment:
+    label: Climate and environment
+    aliases:
+      - climate
+      - carbon
+      - net zero
+      - biodiversity
+      - environment
+      - air quality
+      - flood
+
+  finance_budget:
+    label: Finance and budget
+    aliases:
+      - budget
+      - financial
+      - funding
+      - savings
+      - expenditure
+      - revenue
+      - council tax
+
+  waste:
+    label: Waste and recycling
+    aliases:
+      - waste
+      - recycling
+      - refuse
+      - bins
+
+  licensing_public_safety:
+    label: Licensing and public safety
+    aliases:
+      - licensing
+      - licence
+      - public safety
+      - police
+      - anti-social behaviour
+
+  communities_equalities:
+    label: Communities and equalities
+    aliases:
+      - equalities
+      - community
+      - refugee
+      - asylum
+      - inclusion
+      - diversity
+
+  governance_constitution:
+    label: Governance and constitution
+    aliases:
+      - governance
+      - constitution
+      - standards committee
+      - code of conduct
+      - scrutiny
+
+  economy_high_streets:
+    label: Economy and high streets
+    aliases:
+      - economy
+      - economic development
+      - high street
+      - business
+      - regeneration
+      - employment
+
+signal_taxonomy:
+  proposed_reduction:
+    positive_terms:
+      - funding reduction
+      - budget reduction
+      - reduce funding
+      - proposed saving
+      - savings proposal
+      - service reduction
+      - cut
+    negative_context:
+      - avoid cuts
+      - no reduction
+      - previous reduction
+      - risk of cuts
+
+  proposed_closure:
+    positive_terms:
+      - proposed closure
+      - close the service
+      - closure proposal
+      - cease operation
+      - discontinue service
+      - decommission
+    negative_context:
+      - avoid closure
+      - no closure
+      - risk of closure
+
+  service_restructuring:
+    positive_terms:
+      - service redesign
+      - service restructuring
+      - operating model change
+      - consolidate services
+      - merge services

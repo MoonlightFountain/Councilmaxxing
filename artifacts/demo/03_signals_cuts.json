@@ -1,0 +1,58 @@
+{
+  "question": "Which candidate cuts or closures affecting services has Southend-on-Sea recorded, with the exact sentence and source link?",
+  "tool": "find_signals",
+  "args": {
+    "term_group": "cuts",
+    "council": "Southend-on-Sea",
+    "limit": 10
+  },
+  "result": {
+    "term_group": "cuts",
+    "council": "Southend-on-Sea",
+    "count": 3,
+    "docs_scanned": 3,
+    "excluded_negative_context": 7,
+    "signals": [
+      {
+        "council": "Southend-on-Sea",
+        "date": "2026-08-20",
+        "meeting": "Policy and Resources Scrutiny Committee - Thursday, 20th August, 2026 6.30 pm",
+        "signal_type": "proposed_closure",
+        "matched_term": "proposed closure",
+        "excerpt": "tion in the frequency of refuse collection following the fleet review, and that the change relates only to the depot from which rounds are dispatched. A member asked whether grass cutting schedules would also change and was told they would not.\n\n415. Customer Access Strategy\nThe Committee noted the proposed closure of the Civic Centre cash office from January 2027, with face-to-face payments moving to PayPoint outlets and the remaining counter staff redeployed within the Customer Contact Centre. Members asked that the equality impact assessment be circulated before the Cabinet decision.\n\nResolved: that Cabinet be advised of the Committee's comments.\n",
+        "source_url": "https://democracy.southend.gov.uk/documents/s516301/item.pdf",
+        "doc_key": "sos/2026-08/fecbe248b2daf650.pdf",
+        "char_start": 1109,
+        "char_end": 1125,
+        "status": "machine_candidate"
+      },
+      {
+        "council": "Southend-on-Sea",
+        "date": "2026-08-18",
+        "meeting": "Cabinet - Tuesday, 18th August, 2026 6.30 pm",
+        "signal_type": "proposed_closure",
+        "matched_term": "proposed closure",
+        "excerpt": "consultation on the future of the library service and to seek approval for the revised delivery model set out in Appendix 1.\n\n2. Recommendations\n2.1 That Cabinet notes the consultation responses summarised in Appendix 2 and the equality impact assessment at Appendix 3.\n2.2 That Cabinet approves the proposed closure of Westcliff Library with effect from 1 April 2027, with the building declared surplus to requirements and the book stock redistributed to the remaining branches.\n2.3 That Cabinet notes that the mobile library route serving Shoeburyness is unaffected by the proposals, the Scrutiny Committee having stressed that the Council should avoid cuts to that route.\n2.4 That Cabinet approves a service reduction in opening hours at Leigh Library from 50 to 35 hours per week from October 2026, delivering a ",
+        "source_url": "https://democracy.southend.gov.uk/documents/s514901/item.pdf",
+        "doc_key": "sos/2026-08/ab6d0adc5df9630c.pdf",
+        "char_start": 545,
+        "char_end": 561,
+        "status": "machine_candidate"
+      },
+      {
+        "council": "Southend-on-Sea",
+        "date": "2026-08-18",
+        "meeting": "Cabinet - Tuesday, 18th August, 2026 6.30 pm",
+        "signal_type": "proposed_reduction",
+        "matched_term": "savings target",
+        "excerpt": "et Member for Communities.\n\n3. Background\n3.1 The consultation ran for twelve weeks. The cut-off date for consultation responses was 30 June 2026 and 1,284 responses were received, of which 62% opposed any change to the Westcliff branch.\n3.2 The Council's Medium Term Financial Strategy identifies a savings target of £12.4m over three years, of which the library service is expected to contribute £0.4m.\n3.3 Usage data for the last three years is set out in Appendix 4. Visits to Westcliff Library have fallen by 38% since 2019 while digital lending has grown by 71%.\n\n4. Other Options\n4.1 Retaining all branches at current hours would require the saving to be found elsewhere within the Neighbourhoods directorate.\n4.2 Transfer of Westcliff Library to a community group was explored; no viable expression of inte",
+        "source_url": "https://democracy.southend.gov.uk/documents/s514901/item.pdf",
+        "doc_key": "sos/2026-08/ab6d0adc5df9630c.pdf",
+        "char_start": 1534,
+        "char_end": 1548,
+        "status": "machine_candidate"
+      }
+    ],
+    "caveat": "Machine candidates from a deterministic keyword scan with negative-context exclusions. A candidate indicates a source-backed mention of a proposed reduction/closure/restructure, not a completed action. Read the excerpt and source before relying on it."
+  }
+}

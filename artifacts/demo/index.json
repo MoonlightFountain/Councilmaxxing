@@ -1,0 +1,14 @@
+{
+  "generated_at": "2026-08-22T13:02:29+00:00",
+  "db_path": "/Users/yuanchaogu/Documents/CODES/8. Council Data Hack/council-mcp/artifacts/councilgraph.duckdb",
+  "db_kind": "stub",
+  "demo_council": "Southend-on-Sea",
+  "files": {
+    "01_party_composition": "What is the observed party composition of Southend-on-Sea?",
+    "02_activity_summary": "How many distinct meetings, decisions and documents does Southend-on-Sea have, and how much text is usable?",
+    "03_signals_cuts": "Which candidate cuts or closures affecting services has Southend-on-Sea recorded, with the exact sentence and source link?",
+    "04_signals_all_councils": "Across every council in the corpus, what candidate reduction / closure / restructuring signals exist?",
+    "05_activity_all": "Corpus-wide activity: distinct meetings vs document rows (fan-out check)."
+  },
+  "note": "Precomputed from the typed service functions; identical to what the MCP tools return."
+}

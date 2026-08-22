@@ -1,0 +1,28 @@
+# data & artifacts - never commit source data or the built DB
+data/
+artifacts/*.duckdb
+artifacts/*.duckdb.wal
+*.csv
+*.parquet
+# keep the safe, precomputed demo JSON
+!artifacts/demo/
+
+# secrets
+.env
+*.pem
+*.key
+
+# python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# os / editors
+.DS_Store
+.idea/
+.vscode/

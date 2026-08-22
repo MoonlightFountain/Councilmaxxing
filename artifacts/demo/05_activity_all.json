@@ -1,0 +1,15 @@
+{
+  "question": "Corpus-wide activity: distinct meetings vs document rows (fan-out check).",
+  "tool": "activity_summary",
+  "args": {},
+  "result": {
+    "council": null,
+    "meeting_count": 5,
+    "decision_count": 3,
+    "doc_count": 123,
+    "docs_with_usable_text": 82,
+    "text_coverage_rate": 0.6667,
+    "date_method": "raw+1d_title_confirmed",
+    "caveat": "Counts are distinct canonical meetings/decisions; one meeting can carry dozens of document rows. Usable text = >=100 trimmed characters; this is extraction coverage, not publication coverage."
+  }
+}
