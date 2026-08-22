@@ -42,8 +42,8 @@ deploy-graph-on:  ## GRAPH_URL=https://... [GRAPH_TOKEN=...] make deploy-graph-o
 	@test -n "$(GRAPH_URL)" || (echo "set GRAPH_URL=https://..." && exit 1)
 	gcloud run deploy council-gateway-mcp --source gateway --project councilmaxxing --region europe-west1 --allow-unauthenticated --max-instances 3 --concurrency 40 --memory 512Mi --min-instances 1 --tag graph-on --no-traffic --set-env-vars GRAPH_URL=$(GRAPH_URL)$(if $(GRAPH_TOKEN),$(comma)GRAPH_TOKEN=$(GRAPH_TOKEN))
 
-logs:             ## tail tool-call logs from Cloud Run
-	gcloud run services logs read council-gateway-mcp --project councilmaxxing --region europe-west1 --limit 50 --format "value(textPayload)" | grep -E '"tool"|warmup'
+logs:             ## recent tool calls on Cloud Run (structured: tool, args, ms)
+	gcloud logging read 'resource.type="cloud_run_revision" AND resource.labels.service_name="council-gateway-mcp" AND jsonPayload.tool:*' --project councilmaxxing --freshness 1h --limit 40 --format "value(timestamp,jsonPayload.tool,jsonPayload.ms,jsonPayload.args)"
 
 lint:
 	uv run ruff check councilgraph gateway scripts tests
