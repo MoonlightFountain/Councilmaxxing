@@ -7,7 +7,7 @@
 2. **The MCP cannot set reminders, and never should.** It is read-only and stateless by design. "Remind me / watch this / tell me when" lives in the **client's** tools (Claude scheduled tasks, calendar and mail connectors). A skill is the glue that composes the MCP's read tools with the user's action tools. That is the whole product move.
 3. **The data is backward-looking** (verified live: Hackney meetings 22 Aug → 31 Oct = **0**). "Next meeting" must be *estimated from cadence* and labelled as such until the upstream scrapes forward calendars (ModernGov sits behind Cloudflare — Hackney returned a JS challenge — so we can't cheaply scrape it ourselves).
 4. **Retention comes from two things**, not from more tools: (a) a *recurring* job the user sets once (weekly brief, consultation tracker, topic watch) and (b) a *shareable* output (the fact-check reply that kills a Facebook rumour). Build those first.
-5. **Ship job workflows twice**: as **MCP prompts** in `server.py` (zero-install, shows up as a menu inside the connector in Claude clients) *and* as a skill bundle for clients that support skills. Add 2–3 small **server-side aggregation tools** so the recurring jobs run in 1–3 calls instead of 15–25 (rate limit is 60/min; upstream 20 s timeouts).
+5. **Ship job workflows twice**: as **MCP prompts** in `server.py` (zero-install, shows up as a menu inside the connector in Claude clients) *and* as a skill bundle for clients that support skills. Add 2–3 small **server-side aggregation tools** so the recurring jobs run in 1–3 calls instead of 15–25 (rate limit is 300/min per client IP; upstream 20 s timeouts).
 
 ## 1. What the MCP is today (and how it's used)
 

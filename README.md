@@ -6,11 +6,11 @@
 
 | Folder | What | Owner / status |
 |---|---|---|
-| [`gateway/`](gateway/) | **Council Gateway MCP server** — 8 task-shaped tools + 2 graph tools, stateless HTTP, Cloud Run | Kevin · live |
+| [`gateway/`](gateway/) | **Council Gateway MCP server** — 11 task-shaped tools (+ 2 graph tools), 2 prompts, stateless HTTP, Cloud Run | Kevin · live |
 | `graph/` *(coming)* | Graph backend (decision → meeting → committee → council, attendees) behind `GRAPH_URL` — contract in [05-graph-backend-handoff.md](05-graph-backend-handoff.md) | Karan · in progress |
 | [`councilgraph/`](councilgraph/) | Offline governed DuckDB layer (party composition, cut/closure signals) from the original split plan | Kevin · secondary |
 
-Docs: [02-mcp-server-build-plan.md](02-mcp-server-build-plan.md) · [03-demo-narrative.md](03-demo-narrative.md) · [04-integration-brief.md](04-integration-brief.md) · [05-graph-backend-handoff.md](05-graph-backend-handoff.md)
+Docs: [02-mcp-server-build-plan.md](02-mcp-server-build-plan.md) · [03-demo-narrative.md](03-demo-narrative.md) · [04-integration-brief.md](04-integration-brief.md) · [05-graph-backend-handoff.md](05-graph-backend-handoff.md) · [06-skills-product-extension.md](06-skills-product-extension.md)
 
 ```bash
 make setup && make test            # uv, Python 3.12; offline tests (mocked upstream)
@@ -188,9 +188,12 @@ opaque cursors and `hint`s for known gotchas.
 | `list_meetings(council, date_from?, date_to?, limit≤100, cursor?)` | Chronological browsing (date filters confirmed upstream) |
 | `list_decisions(council?, date_from?, date_to?, is_key?, limit≤100, cursor?)` | Formal decisions with purpose/outcome/decision-maker |
 | `get_overview(council?)` | Dataset or council totals, coverage caveats, `graph_features: available|unavailable` |
+| `recent_activity(council, days=7 \| date_from/date_to, max_meetings≤15)` | **One call for "what did this council do this week"**: meetings (committee, name-derived date, MOVED/NEW/CANCELLED flags, document titles, topics) + decisions (key first, £ extracted) + `money_mentions` + `topic_counts` |
+| `next_meeting_estimate(council, committee?, lookback_days)` | Per-committee cadence projection (median gap, usual weekday/time, `estimated_next_date`, confidence). **Estimates** — the dataset has no future meetings; returns `calendar_url` to confirm |
+| `list_committees(council, lookback_days)` | Committees seen recently (from meeting names) with counts and first/last dates — "which should I watch?" |
 | `find_connections`, `trace_decision` | **Always registered.** Answer `{available:false, hint}` until `GRAPH_URL` is set (graph backend seam in [`gateway/graph.py`](gateway/graph.py)) |
 
-Plus resource `councilgateway://guide` (quirks) and prompt `investigate_topic(topic, council?)`.
+Plus resource `councilgateway://guide` (quirks) and prompts `investigate_topic(topic, council?)` and `weekly_brief(council, days?, topics?)` (the digest workflow, zero-install).
 Guardrails: per-IP token bucket 60 calls/min, ≤2 upstream requests per tool call (overview: 3), 20s upstream timeout, text LRU cache (50 docs).
 Excluded on purpose: anything on `/people` (empty upstream), bulk-text tools.
 
@@ -216,8 +219,8 @@ ChatGPT → Settings → Apps & Connectors → Developer mode → Create connect
 Cursor → `.cursor/mcp.json` → `{"mcpServers": {"council-gateway": {"url": "https://…/mcp"}}}`.
 Local stdio (Claude Desktop): `{"command": "uv", "args": ["run", "--directory", "/ABSOLUTE/PATH/TO/council-mcp", "python", "gateway/server.py"]}`.
 
-**Companion skills** ([`gateway/skill/`](gateway/skill/)): `SKILL.md` (Anthropic skill, zipped as `gateway/uk-council-records-skill.zip`),
-`CHATGPT_INSTRUCTIONS.md` (custom-GPT block), `SYSTEM_PROMPT_SNIPPET.md` (Cursor/other).
+**Companion skills** ([`gateway/skill/`](gateway/skill/)): `SKILL.md` (Anthropic skill hub, routes to `workflows/council-weekly-brief.md`; zipped as `gateway/uk-council-records-skill.zip` via `make skill-zip`),
+`CHATGPT_INSTRUCTIONS.md` (custom-GPT block), `SYSTEM_PROMPT_SNIPPET.md` (Cursor/other). Product rationale and the rest of the skill roadmap: [06-skills-product-extension.md](06-skills-product-extension.md).
 
 ### Graph backend contract (for the graph-DB track)
 `gateway/graph.py` reads `GRAPH_URL` **at request time** and calls two JSON endpoints — or swap the two function bodies for a direct driver call; tool signatures never change:

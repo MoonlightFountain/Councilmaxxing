@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import json
 import os
+import re
+from datetime import date, timedelta
 from urllib.parse import parse_qs, urlparse
 
 import httpx
@@ -20,6 +22,30 @@ COUNCILS = [
     {"id": 3, "name": "Islington", "council_type_label": "modern_gov", "majority_party": "LAB", "base_scrape_url": None},
 ]
 LONG_TEXT = ("Minutes of the Cabinet. " * 400) + "The Cabinet agreed to close the Clissold Leisure Centre for refurbishment from March. " + ("More text. " * 1500)
+
+
+def _synthetic_meetings() -> list[dict]:
+    """A year of Hackney-shaped meetings. Cabinet's API date lags the name by a day (real quirk)."""
+    out = []
+    d = date(2025, 2, 1)
+    while d <= date(2026, 2, 28):  # first Monday of each month, 6 pm
+        first = d.replace(day=1)
+        mon = first + timedelta(days=(7 - first.weekday()) % 7)
+        out.append({"name": f"Cabinet - {mon:%A} {mon.day} {mon:%B} {mon.year} 6.00 pm", "api": mon - timedelta(days=1)})
+        d = (first + timedelta(days=32)).replace(day=1)
+    w = date(2025, 2, 12)
+    while w <= date(2026, 2, 11):  # fortnightly Wednesdays
+        out.append({"name": f"Planning Sub-Committee - {w:%A} {w.day} {w:%B} {w.year} 6.30 pm", "api": w})
+        w += timedelta(days=14)
+    out.append({"name": "Licensing Sub Committee A - Thursday 5 February 2026 7.00 pm, MOVED", "api": date(2026, 2, 5)})
+    out.append({"name": "Audit Committee - Tuesday 20 January 2026 7.00 pm", "api": date(2026, 1, 20)})
+    for i, m in enumerate(out):
+        m["id"] = 1000 + i
+        m["url"] = f"https://x/m/{m['id']}"
+    return out
+
+
+SYNTH = _synthetic_meetings()
 
 
 def _handler(request: httpx.Request) -> httpx.Response:
@@ -58,11 +84,32 @@ def _handler(request: httpx.Request) -> httpx.Response:
     if path == "/meetings":
         if "date_from" not in q:  # totals probe from get_overview
             return httpx.Response(200, json={"items": [], "total": 130481})
-        assert q.get("council_id") == "1" and q.get("date_from") == "2026-01-01"
-        return httpx.Response(200, json={"items": [{"id": "7", "name": "Cabinet - 1 Feb 2026", "date": "2026-02-01T00:00:00", "topline": None, "url": "https://x/m/7"}], "page": int(q.get("page", 1)), "per_page": 1, "total": 3})
+        assert q.get("council_id") == "1"
+        if q.get("date_from") == "2026-01-01":
+            return httpx.Response(200, json={"items": [{"id": "7", "name": "Cabinet - 1 Feb 2026", "date": "2026-02-01T00:00:00", "topline": None, "url": "https://x/m/7"}], "page": int(q.get("page", 1)), "per_page": 1, "total": 3})
+        lo, hi = date.fromisoformat(q["date_from"]), date.fromisoformat(q.get("date_to", "2099-01-01"))
+        rows = [m for m in SYNTH if lo <= m["api"] <= hi]  # upstream filters on ITS date field
+        page, per = int(q.get("page", 1)), int(q.get("per_page", 100))
+        items = [{"id": str(m["id"]), "name": m["name"], "date": m["api"].isoformat() + "T00:00:00", "topline": None, "url": m["url"]}
+                 for m in rows[(page - 1) * per: page * per]]
+        return httpx.Response(200, json={"items": items, "page": page, "per_page": per, "total": len(rows)})
+    if re.fullmatch(r"/meetings/\d+", path):
+        mid = int(path.rsplit("/", 1)[1])
+        m = next((x for x in SYNTH if x["id"] == mid), None)
+        if not m:
+            return httpx.Response(404)
+        committee = m["name"].split(" - ")[0]
+        return httpx.Response(200, json={"id": str(mid), "council_id": "1", "name": m["name"], "date": m["api"].isoformat(), "committee": {"name": committee},
+                                         "attendees": [], "documents": [{"id": mid * 10 + 1, "url": "https://x/d/Housing+Allocation+Policy.pdf", "is_minutes": "False"},
+                                                                        {"id": mid * 10 + 2, "url": "https://x/d/Printed+minutes.pdf", "is_minutes": "True"}],
+                                         "decisions": [], "url": m["url"]})
     if path == "/decisions":
-        items = [{"id": "55", "council_id": "1", "purpose": "Approve LTN", "outcome": "Approved", "decision_maker": "Cabinet", "date": "2026-02-01", "is_key": "True", "topline": "LTN approved", "url": "https://x/d/55"}]
-        return httpx.Response(200, json={"items": items, "page": 1, "per_page": 1, "total": 1})
+        items = [
+            {"id": "55", "council_id": "1", "purpose": "Approve LTN", "outcome": "Approved", "decision_maker": "Cabinet", "date": "2026-02-01", "is_key": "True", "topline": "LTN approved", "url": "https://x/d/55"},
+            {"id": "56", "council_id": "1", "purpose": None, "outcome": "Recommendations Approved", "decision_maker": "Procurement Board", "date": "2026-02-03", "is_key": "False", "topline": "Approve a Floating Housing Support contract with a total value of up to £1,932,000 over 7 years.", "url": "https://x/d/56"},
+            {"id": "57", "council_id": "1", "purpose": None, "outcome": "Recommendations Approved", "decision_maker": None, "date": "2026-02-04", "is_key": "True", "topline": "The council has decided to approve recommendations", "url": "https://x/d/57"},
+        ]
+        return httpx.Response(200, json={"items": items, "page": 1, "per_page": 100, "total": 3})
     if path == "/documents":
         return httpx.Response(200, json={"items": [], "total": 1590525})
     return httpx.Response(404)
@@ -99,11 +146,14 @@ async def test_tool_surface():
         assert tools == {
             "resolve_council", "search_documents", "get_document", "get_document_text", "get_meeting",
             "list_meetings", "list_decisions", "get_overview", "find_connections", "trace_decision",
+            "recent_activity", "next_meeting_estimate", "list_committees",
         }
         assert "list_councillors" not in tools
         res = [r.uri for r in await client.list_resources()]
         assert any(str(u) == "councilgateway://guide" for u in res)
-        assert {p.name for p in await client.list_prompts()} == {"investigate_topic"}
+        assert {p.name for p in await client.list_prompts()} == {"investigate_topic", "weekly_brief"}
+        guide = await client.read_resource("councilgateway://guide")
+        assert "NO future meetings" in guide[0].text
 
 
 async def test_search_merges_classified_first_and_dedupes():
@@ -185,6 +235,57 @@ def test_rate_limiter_is_per_ip(monkeypatch):
         server._rate_limit()
     monkeypatch.setattr(server, "_client_ip", lambda: "10.0.0.2")
     server._rate_limit()  # a different client is unaffected
+
+
+async def test_recent_activity_window_dates_flags_money(monkeypatch):
+    from gateway import server
+
+    monkeypatch.setattr(server, "_today", lambda: date(2026, 2, 10))
+    async with Client(mcp) as client:
+        r = _data(await client.call_tool("recent_activity", {"council": "Hackney", "days": 14}))
+        assert r["window"] == {"from": "2026-01-27", "to": "2026-02-10"}
+        by_committee = {m["committee"]: m for m in r["meetings"]}
+        assert set(by_committee) == {"Cabinet", "Planning Sub-Committee", "Licensing Sub Committee A"}
+        cab = by_committee["Cabinet"]
+        assert cab["date"] == "2026-02-02" and cab["date_source"] == "name" and cab["time"] == "18:00"  # API said 02-01
+        assert by_committee["Licensing Sub Committee A"]["flags"] == ["MOVED"]
+        assert cab["document_titles"] == ["Housing Allocation Policy.pdf", "Printed minutes.pdf"]
+        assert cab["has_minutes"] is True and cab["n_documents"] == 2 and "housing_homelessness" in cab["topics"]
+        assert r["meetings"][0]["date"] >= r["meetings"][-1]["date"] and r["meetings_truncated"] == 0
+        assert [d["decision_id"] for d in r["decisions"]] == [57, 55, 56]  # key first, then newest
+        assert r["decisions"][2]["money_gbp"] == 1_932_000 and r["money_mentions"][0]["decision_id"] == 56
+        assert r["topic_counts"]["housing_homelessness"] >= 4
+        assert "next_meeting_estimate" in r["hint"]
+        # explicit window + truncation
+        r2 = _data(await client.call_tool("recent_activity", {"council": "1", "date_from": "2025-06-01", "date_to": "2025-08-31", "max_meetings": 2}))
+        assert len(r2["meetings"]) == 2 and r2["meetings_truncated"] >= 6 and "not expanded" in r2["hint"]
+        bad = await client.call_tool("recent_activity", {"council": "Hackney", "date_from": "2026-02-10", "date_to": "2026-02-01"}, raise_on_error=False)
+        assert bad.is_error
+        bad = await client.call_tool("recent_activity", {"council": "Hackney", "date_from": "yesterday"}, raise_on_error=False)
+        assert bad.is_error
+
+
+async def test_next_meeting_estimate_and_committees(monkeypatch):
+    from gateway import server
+
+    monkeypatch.setattr(server, "_today", lambda: date(2026, 2, 10))
+    async with Client(mcp) as client:
+        e = _data(await client.call_tool("next_meeting_estimate", {"council": "Hackney"}))
+        assert e["estimate"] is True and e["as_of"] == "2026-02-10" and e["calendar_url"] == "https://hackney.moderngov.co.uk/x"
+        rows = {r["committee"]: r for r in e["committees"]}
+        cab, plan = rows["Cabinet"], rows["Planning Sub-Committee"]
+        assert cab["confidence"] == "high" and cab["usual_weekday"] == "Monday" and cab["usual_time"] == "18:00"
+        assert cab["last_meeting"]["date"] == "2026-02-02" and "2026-02-28" <= cab["estimated_next_date"] <= "2026-03-10"
+        assert plan["confidence"] == "high" and plan["median_gap_days"] == 14 and plan["estimated_next_date"] == "2026-02-11"
+        assert rows["Audit Committee"]["confidence"] == "insufficient_data"
+        assert e["committees"][0]["committee"] == "Planning Sub-Committee"  # soonest first
+        one = _data(await client.call_tool("next_meeting_estimate", {"council": "Hackney", "committee": "cabinet"}))
+        assert [r["committee"] for r in one["committees"]] == ["Cabinet"]
+        bad = await client.call_tool("next_meeting_estimate", {"council": "Hackney", "committee": "zzzz-quantum"}, raise_on_error=False)
+        assert bad.is_error
+        lc = _data(await client.call_tool("list_committees", {"council": "Hackney"}))
+        assert [r["committee"] for r in lc["committees"]][:2] == ["Planning Sub-Committee", "Cabinet"]
+        assert lc["committees"][1]["last_meeting_date"] == "2026-02-02" and lc["truncated"] is False
 
 
 # ----------------------------------------------------------------------------- live smoke

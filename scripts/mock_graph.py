@@ -13,8 +13,8 @@ from __future__ import annotations
 
 import os
 
-from fastapi import FastAPI, HTTPException, Query
 import uvicorn
+from fastapi import FastAPI, HTTPException, Query
 
 app = FastAPI(title="mock graph backend", version="0.1")
 

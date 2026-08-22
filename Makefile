@@ -1,5 +1,5 @@
 # CouncilGraph - Track B (interface + demo). All commands run inside the uv-managed venv.
-.PHONY: setup stub api mcp mcp-http test test-gateway-live gateway gateway-http lint demo secret-scan verify status deploy
+.PHONY: setup stub api mcp mcp-http test test-gateway-live gateway gateway-http lint demo secret-scan verify status deploy skill-zip
 
 DB ?= artifacts/councilgraph.duckdb
 comma := ,
@@ -47,6 +47,9 @@ logs:             ## recent tool calls on Cloud Run (structured: tool, args, ms)
 
 lint:
 	uv run ruff check councilgraph gateway scripts tests
+
+skill-zip:        ## rebuild gateway/uk-council-records-skill.zip from gateway/skill (SKILL.md + workflows/)
+	cd gateway/skill && rm -f ../uk-council-records-skill.zip && zip -r ../uk-council-records-skill.zip SKILL.md workflows -x '*.DS_Store' && unzip -l ../uk-council-records-skill.zip
 
 demo:             ## precompute demo JSON into artifacts/demo/ (demo never depends on live code)
 	uv run python -m scripts.precompute_demo --out artifacts/demo
