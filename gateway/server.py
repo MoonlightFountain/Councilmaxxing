@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import base64
 import json
+import logging
 import os
 import threading
 import time
@@ -20,6 +21,7 @@ from typing import Any
 
 from fastmcp import FastMCP
 from fastmcp.exceptions import ToolError
+from fastmcp.server.middleware import Middleware, MiddlewareContext
 
 try:  # package import (tests) vs. script import (Cloud Run: `python server.py`)
     from . import api_client, graph
@@ -61,9 +63,31 @@ found here" never means "didn't happen" - say so.
    backend is configured; everything else works regardless.
 """
 
+log = logging.getLogger("council-gateway")
+logging.basicConfig(level=logging.INFO, format="%(message)s")
+
+
+class CallLogger(Middleware):
+    """One structured log line per tool call (Cloud Run logs) - lets us narrate the cascade."""
+
+    async def on_call_tool(self, context: MiddlewareContext, call_next):
+        t = time.monotonic()
+        msg = context.message
+        name = getattr(msg, "name", "?")
+        args = getattr(msg, "arguments", None) or {}
+        try:
+            result = await call_next(context)
+        except Exception as e:
+            log.warning(json.dumps({"tool": name, "args": args, "ms": int((time.monotonic() - t) * 1000), "error": str(e)[:200]}))
+            raise
+        log.info(json.dumps({"tool": name, "args": args, "ms": int((time.monotonic() - t) * 1000), "ok": True}))
+        return result
+
+
 mcp = FastMCP(
     "council-gateway",
     version=VERSION,
+    middleware=[CallLogger()],
     instructions=(
         "UK local-council records: 320 councils, ~130k meetings, ~1.59M documents (extracted minutes "
         "text), ~179k decisions. Typical flow: resolve_council -> search_documents (summary-first, "
@@ -616,7 +640,17 @@ def investigate_topic(topic: str, council: str = "") -> str:
     )
 
 
+def _warm_up() -> None:
+    """Pre-load the council list so the first real call doesn't pay the 2s warm-up."""
+    try:
+        n = len(api_client.client().councils())
+        log.info(json.dumps({"warmup": "councils", "count": n}))
+    except Exception as e:  # never block startup
+        log.warning(json.dumps({"warmup": "failed", "error": str(e)[:200]}))
+
+
 if __name__ == "__main__":
+    threading.Thread(target=_warm_up, daemon=True).start()
     port = os.environ.get("PORT")
     if port:
         mcp.run(transport="http", host="0.0.0.0", port=int(port), path="/mcp", stateless_http=True)

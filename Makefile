@@ -2,6 +2,7 @@
 .PHONY: setup stub api mcp mcp-http test test-gateway-live gateway gateway-http lint demo secret-scan verify status deploy
 
 DB ?= artifacts/councilgraph.duckdb
+comma := ,
 export COUNCILGRAPH_DUCKDB_PATH ?= $(DB)
 
 setup:            ## install deps into .venv (Python 3.12)
@@ -34,8 +35,15 @@ gateway:          ## Council Gateway MCP over stdio
 gateway-http:     ## Council Gateway MCP, stateless streamable HTTP on :8080/mcp
 	PORT=8080 uv run python gateway/server.py
 
-deploy:           ## Cloud Run from source (needs gcloud auth + project)
-	gcloud run deploy council-gateway-mcp --source gateway --project councilmaxxing --region europe-west1 --allow-unauthenticated --max-instances 3 --concurrency 40 --memory 512Mi
+deploy:           ## Cloud Run from source (graph-off, serves main URL)
+	gcloud run deploy council-gateway-mcp --source gateway --project councilmaxxing --region europe-west1 --allow-unauthenticated --max-instances 3 --concurrency 40 --memory 512Mi --min-instances 1 --tag graph-off
+
+deploy-graph-on:  ## GRAPH_URL=https://... [GRAPH_TOKEN=...] make deploy-graph-on  -> tagged URL, main traffic untouched
+	@test -n "$(GRAPH_URL)" || (echo "set GRAPH_URL=https://..." && exit 1)
+	gcloud run deploy council-gateway-mcp --source gateway --project councilmaxxing --region europe-west1 --allow-unauthenticated --max-instances 3 --concurrency 40 --memory 512Mi --min-instances 1 --tag graph-on --no-traffic --set-env-vars GRAPH_URL=$(GRAPH_URL)$(if $(GRAPH_TOKEN),$(comma)GRAPH_TOKEN=$(GRAPH_TOKEN))
+
+logs:             ## tail tool-call logs from Cloud Run
+	gcloud run services logs read council-gateway-mcp --project councilmaxxing --region europe-west1 --limit 50 --format "value(textPayload)" | grep -E '"tool"|warmup'
 
 lint:
 	uv run ruff check councilgraph gateway scripts tests
