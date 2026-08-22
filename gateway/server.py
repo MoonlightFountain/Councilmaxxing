@@ -32,7 +32,8 @@ except ImportError:  # pragma: no cover
     from api_client import UpstreamError  # type: ignore
 
 VERSION = "1.0.0"
-RATE_LIMIT_PER_MIN = 60
+# Shared egress IPs (claude.ai, ChatGPT) mean one "client" can be a whole room - keep this generous.
+RATE_LIMIT_PER_MIN = int(os.environ.get("RATE_LIMIT_PER_MIN", "300"))
 SEARCH_MAX = 25
 LIST_MAX = 100
 TEXT_DEFAULT = 20_000
